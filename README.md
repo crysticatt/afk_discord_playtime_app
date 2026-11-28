@@ -7,7 +7,7 @@ A small Windows tray app that rotates Game Time badge artwork in Discord Rich Pr
 Download the latest **Windows build** from [Releases](https://github.com/crysticatt/afk_discord_playtime_app/releases):
 
 - \`GameTimeGrinder.exe\` — standalone, one-file Windows app. No Python installation or terminal needed.
-- \`GameTimeGrinder-badge-art.zip\` — the real Game Time badge PNGs for Discord's Rich Presence art assets.
+- \`GameTimeGrinder-badge-art-1024x1024.zip\` — the real Game Time badge PNGs for Discord's Rich Presence art assets.
 
 Double-click the EXE. The dashboard opens and the app connects to Discord Desktop. Closing the window hides it in the system tray; right-click the tray icon to open, pause, rotate, reconnect, or quit.
 
@@ -15,12 +15,12 @@ Double-click the EXE. The dashboard opens and the app connects to Discord Deskto
 
 Discord Rich Presence only displays images uploaded to your own application. Upload the art pack once:
 
-1. Download and extract \`GameTimeGrinder-badge-art.zip\`.
+1. Download and extract \`GameTimeGrinder-badge-art-1024x1024.zip\`.
 2. Open [your application's Rich Presence Art Assets](https://discord.com/developers/applications/1576363176843546745/rich-presence/assets).
 3. Upload the ten PNG files.
 4. Keep each filename (without \`.png\`) as its asset key, all lowercase: \`casual\`, \`recreational\`, \`dedicated\`, \`committed\`, \`serious\`, \`devoted\`, \`seasoned\`, \`ironclad\`, \`unshakeable\`, \`eternal\`.
 
-The app also downloads and caches the real badge art locally for its preview. It needs internet access the first time it fetches each image.
+The art pack contains square 1024×1024 PNGs. The app also downloads and caches the real badge art locally for its preview. It needs internet access the first time it fetches each image.
 
 ## Controls
 
