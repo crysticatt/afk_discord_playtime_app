@@ -69,7 +69,7 @@ class App:
    pystray.MenuItem("Reconnect",lambda *_:self.events.put(("reconnect",None))),
    pystray.Menu.SEPARATOR,pystray.MenuItem("Quit",lambda *_:self.events.put(("quit",None)))))
   self.root=tk.Tk(); self.root.title("Game Time Grinder"); self.root.geometry("600x545"); self.root.minsize(550,510)
-  self.root.configure(bg="#f2f3f5"); self.root.protocol("WM_DELETE_WINDOW",self.hide)
+  self.root.configure(bg="#f2f3f5"); self.root.protocol("WM_DELETE_WINDOW",self.on_close)
   self.style(); self.ui()
   self.worker=threading.Thread(target=self.presence,daemon=True)
   self.root.after(180,self.tick)
@@ -187,8 +187,14 @@ class App:
   rem=self.left if self.paused else max(0,self.deadline-time.monotonic()); sec=int(rem+0.999)
   self.timer.configure(text=("Paused · " if self.paused else "Next in ")+f"{sec//60:02d}:{sec%60:02d}")
   self.root.after(180,self.tick)
- def hide(self):self.root.withdraw()
- def show(self):self.root.deiconify(); self.root.lift(); self.root.focus_force()
+ def on_close(self):
+  """The window close button hides the app; it does not stop the tray app."""
+  self.hide()
+ def hide(self):
+  self.root.withdraw()
+  self.tray.title="Game Time Grinder — Running in system tray"
+ def show(self):
+  self.root.deiconify(); self.root.lift(); self.root.focus_force()
  def reconnect(self):
   if self.rpc:
    try:self.rpc.clear(); self.rpc.close()
