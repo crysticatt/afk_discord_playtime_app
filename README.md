@@ -1,63 +1,52 @@
 # Game Time Grinder
 
-**For normal use, download one file: [GameTimeGrinder.exe from the latest Windows build](https://github.com/crysticatt/afk_discord_playtime_app/releases).**
+A small Windows tray app that rotates Game Time badge artwork in Discord Rich Presence.
 
-No Python install, terminal, or setup script is needed. Download the EXE, double-click it, and the dashboard opens. Keep Discord Desktop running for Rich Presence.
+## Download and run
 
-## First-time Discord setup
+Download the latest **Windows build** from [Releases](https://github.com/crysticatt/afk_discord_playtime_app/releases):
 
-You only need to upload the badge images once:
+- \`GameTimeGrinder.exe\` — standalone, one-file Windows app. No Python installation or terminal needed.
+- \`GameTimeGrinder-badge-art.zip\` — the real Game Time badge PNGs for Discord's Rich Presence art assets.
 
-1. Download the \`discord_game_time_badges.zip\` asset pack shared with this project.
-2. Open the [Discord Developer Portal](https://discord.com/developers/applications/1576363176843546745/rich-presence/assets).
-3. Select the **Game Time Grinder** application and open **Rich Presence → Art Assets**.
-4. Upload all 10 PNG images from the ZIP.
-5. Keep the asset keys exactly as the lowercase filenames, without \`.png\`.
+Double-click the EXE. The dashboard opens and the app connects to Discord Desktop. Closing the window hides it in the system tray; right-click the tray icon to open, pause, rotate, reconnect, or quit.
 
-| Asset key | Badge tier | Milestone |
-|---|---|---:|
-| \`casual\` | Casual | 1 hour |
-| \`recreational\` | Recreational | 5 hours |
-| \`dedicated\` | Dedicated | 20 hours |
-| \`committed\` | Committed | 75 hours |
-| \`serious\` | Serious | 150 hours |
-| \`devoted\` | Devoted | 300 hours |
-| \`seasoned\` | Seasoned | 500 hours |
-| \`ironclad\` | Ironclad | 1,000 hours |
-| \`unshakeable\` | Unshakeable | 2,000 hours |
-| \`eternal\` | Eternal | 5,000+ hours |
+## First-time Discord art setup
 
-## Using the app
+Discord Rich Presence only displays images uploaded to your own application. Upload the art pack once:
 
-- The dashboard shows the current badge artwork and Discord connection status.
-- Click any badge tile to preview and publish it immediately.
-- **Rotate now** skips to the next artwork.
-- **Pause / Resume** controls the five-minute rotation.
-- Change the activity text, application ID, rotation interval, and GitHub button in Presence settings.
-- Closing the dashboard hides it in the Windows system tray. Right-click the tray icon to reopen it, rotate, pause, reconnect, or quit.
-- Settings and logs are stored in \`%APPDATA%\\GameTimeGrinder\\\`.
+1. Download and extract \`GameTimeGrinder-badge-art.zip\`.
+2. Open [your application's Rich Presence Art Assets](https://discord.com/developers/applications/1576363176843546745/rich-presence/assets).
+3. Upload the ten PNG files.
+4. Keep each filename (without \`.png\`) as its asset key, all lowercase: \`casual\`, \`recreational\`, \`dedicated\`, \`committed\`, \`serious\`, \`devoted\`, \`seasoned\`, \`ironclad\`, \`unshakeable\`, \`eternal\`.
 
-## Downloading updates
+The app also downloads and caches the real badge art locally for its preview. It needs internet access the first time it fetches each image.
 
-Every push to \`main\` automatically builds a new standalone Windows EXE and publishes it as a GitHub pre-release:
+## Controls
 
-[Download Game Time Grinder for Windows](https://github.com/crysticatt/afk_discord_playtime_app/releases)
+- Pick any badge tile to publish it immediately.
+- Set the rotation interval (1–1,440 minutes).
+- Edit the activity details and Application ID.
+- Pause, resume, skip, or reconnect from the dashboard or tray menu.
+- Settings and downloaded artwork live in \`%APPDATA%\\GameTimeGrinder\\\.
 
-Download \`GameTimeGrinder.exe\` from the newest **Game Time Grinder — Windows Build** release. GitHub Actions also stores a 30-day build artifact under the workflow run.
+## Important
 
-## Developer instructions
+This app changes the artwork and text of a custom Rich Presence activity. It does not unlock official Discord Game Time badges or generate actual Game Time. Discord independently tracks detected games; see [Discord's badge guide](https://support.discord.com/hc/en-us/articles/44369363856663-Discord-Profile-Badges-What-Each-Badge-Means).
 
-For contributors who want to run from source:
+## Artwork source
+
+The PNGs are the real Game Time badge artwork mirrored by the community archive [dev-hoehle/discord-badges](https://github.com/dev-hoehle/discord-badges). The archive is unofficial; Discord retains ownership of its badge artwork.
+
+## Build from source
+
+For contributors only, on Windows with Python 3.10+:
 
 \`\`\`powershell
-py -3 -m pip install -r requirements.txt
-py -3 app.py
+py -3 -m pip install -r requirements.txt pyinstaller
+py -3 -m PyInstaller --noconfirm --clean --onefile --windowed --name GameTimeGrinder --collect-all pystray --collect-all pypresence --collect-all PIL app.py
 \`\`\`
 
-To build manually on Windows, run \`build_windows.bat\`. PyInstaller produces \`dist\\GameTimeGrinder.exe\`.
+Or run \`build_windows.bat\`.
 
-## Important note about Discord badges
-
-This app rotates artwork in a custom Discord Rich Presence activity. It does **not** unlock official Discord Game Time badges, simulate game activity, or add real Game Time hours. Discord independently decides which games count toward its actual badge progression.
-
-The badge art is mirrored from a community-maintained archive of Discord CDN assets. That archive is unofficial and not affiliated with Discord; Discord retains ownership of its branding and artwork.
+Every push to \`main\` runs the Windows build workflow and publishes a prerelease with the EXE and art ZIP.
