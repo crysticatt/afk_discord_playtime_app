@@ -45,8 +45,8 @@ jobs:
       - name: Publish downloadable Windows build
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: windows-build-${ github.run_number }
-          name: Game Time Grinder - Windows Build ${ github.run_number }
+          tag_name: windows-build-${{ github.run_number }}
+          name: Game Time Grinder - Windows Build ${{ github.run_number }}
           body: |
             Standalone Windows executable.
             Download GameTimeGrinder.exe and double-click it to start.
