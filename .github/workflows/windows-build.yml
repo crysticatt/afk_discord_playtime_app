@@ -1,0 +1,45 @@
+name: Windows standalone build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Download official-style Game Time badge artwork
+        shell: pwsh
+        run: |
+          $keys = @('casual','recreational','dedicated','committed','serious','devoted','seasoned','ironclad','unshakeable','eternal')
+          New-Item -ItemType Directory -Force badge-art | Out-Null
+          foreach ($key in $keys) {
+            $url = "https://raw.githubusercontent.com/dev-hoehle/discord-badges/main/png/game_time_$key.png"
+            Invoke-WebRequest -Uri $url -OutFile "badge-art/$key.png"
+          }
+          Compress-Archive -Path badge-art/*.png -DestinationPath GameTimeGrinder-badge-art.zip -Force
+      - name: Build one-file Windows app
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameTimeGrinder --collect-all pystray --collect-all pypresence --collect-all PIL app.py
+      - name: Publish standalone EXE and badge art pack
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-build-${{ github.run_number }}
+          name: Game Time Grinder — Windows build ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: |
+            dist/GameTimeGrinder.exe
+            GameTimeGrinder-badge-art.zip
+          body: |
+            Standalone Windows build. Download GameTimeGrinder.exe and run it; no Python installation is needed.
+            
+            The badge art ZIP contains the real Game Time badge images for upload to Rich Presence → Art Assets. Use the lowercase filenames as asset keys.
+            
+            Art source: dev-hoehle/discord-badges (community archive; Discord owns its badge artwork).
