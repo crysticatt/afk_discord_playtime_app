@@ -18,7 +18,7 @@ A Windows desktop dashboard and system-tray companion that connects to Discord R
 
 ## 1. Upload the badge art to Discord
 
-1. Download the [badge artwork pack](https://github.com/crysticatt/afk_discord_playtime_app/releases) or the ZIP shared with this project.
+1. Download the **discord_game_time_badges.zip** attachment shared in the project conversation. It contains the 10 PNGs to upload.
 2. Open the [Discord Developer Portal](https://discord.com/developers/applications).
 3. Select your **Game Time Grinder** application.
 4. Open **Rich Presence → Art Assets**.
