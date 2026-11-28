@@ -250,9 +250,9 @@ class GameTimeGrinder:
         return ctk.CTkFrame(
             parent,
             fg_color=kwargs.pop("fg_color", PALETTE["card"]),
-            corner_radius=18,
-            border_width=1,
-            border_color=PALETTE["border"],
+            corner_radius=kwargs.pop("corner_radius", 18),
+            border_width=kwargs.pop("border_width", 1),
+            border_color=kwargs.pop("border_color", PALETTE["border"]),
             **kwargs,
         )
 
@@ -277,9 +277,9 @@ class GameTimeGrinder:
         ctk.CTkLabel(brand, text="GRINDER", font=ctk.CTkFont(size=12, weight="bold"), text_color=PALETTE["purple"]).pack(anchor="w")
 
         ctk.CTkLabel(sidebar, text="WORKSPACE", text_color=PALETTE["muted"], font=ctk.CTkFont(size=10, weight="bold")).pack(anchor="w", padx=20, pady=(3, 9))
-        self._sidebar_button(sidebar, "◈   Overview", active=True)
-        self._sidebar_button(sidebar, "⚔   Badge rotation")
-        self._sidebar_button(sidebar, "⚙   Settings")
+        self._sidebar_button(sidebar, "◈   Overview", command=lambda: self._scroll_to(0.0), active=True)
+        self._sidebar_button(sidebar, "⚔   Badge rotation", command=lambda: self._scroll_to(0.34))
+        self._sidebar_button(sidebar, "⚙   Settings", command=lambda: self._scroll_to(0.68))
         spacer = ctk.CTkFrame(sidebar, fg_color="transparent")
         spacer.pack(fill="both", expand=True)
         mini_status = self._card(sidebar, fg_color=PALETTE["card"], corner_radius=14)
@@ -305,8 +305,10 @@ class GameTimeGrinder:
         self.header_status.pack(side="right", pady=(7, 0))
 
         scroll = ctk.CTkScrollableFrame(main, fg_color="transparent", corner_radius=0)
+        self.scroll = scroll
         scroll.pack(fill="both", expand=True)
-        scroll.grid_columnconfigure((0, 1), weight=1, uniform="hero")
+        for column in (0, 1):
+            scroll.grid_columnconfigure(column, weight=1, uniform="hero")
 
         hero_left = self._card(scroll)
         hero_left.grid(row=0, column=0, sticky="nsew", padx=(0, 9), pady=(0, 14))
@@ -398,7 +400,8 @@ class GameTimeGrinder:
 
         fields = ctk.CTkFrame(settings_card, fg_color="transparent")
         fields.pack(fill="x", padx=17)
-        fields.grid_columnconfigure((0, 1), weight=1, uniform="settings")
+        for column in (0, 1):
+            fields.grid_columnconfigure(column, weight=1, uniform="settings")
         ctk.CTkLabel(fields, text="DISCORD APPLICATION ID", text_color=PALETTE["muted"], font=ctk.CTkFont(size=9, weight="bold")).grid(row=0, column=0, sticky="w", padx=4, pady=(2, 5))
         ctk.CTkLabel(fields, text="ACTIVITY DETAILS", text_color=PALETTE["muted"], font=ctk.CTkFont(size=9, weight="bold")).grid(row=0, column=1, sticky="w", padx=4, pady=(2, 5))
         self.app_id_entry = ctk.CTkEntry(fields, height=38, corner_radius=10, fg_color=PALETTE["card_alt"], border_color=PALETTE["border"], text_color=PALETTE["text"])
@@ -449,15 +452,21 @@ class GameTimeGrinder:
 
         self._refresh_badge_ui()
 
-    @staticmethod
-    def _sidebar_button(parent: Any, text: str, active: bool = False) -> None:
+    def _sidebar_button(self, parent: Any, text: str, command: Any = None, active: bool = False) -> None:
         button = ctk.CTkButton(
             parent, text=text, anchor="w", height=40, corner_radius=10,
             fg_color=PALETTE["card_alt"] if active else "transparent",
             hover_color=PALETTE["card_hover"], text_color=PALETTE["text"] if active else PALETTE["muted"],
             font=ctk.CTkFont(size=12, weight="bold" if active else "normal"),
+            command=command,
         )
         button.pack(fill="x", padx=12, pady=3)
+
+    def _scroll_to(self, fraction: float) -> None:
+        try:
+            self.scroll._parent_canvas.yview_moveto(min(1.0, max(0.0, fraction)))
+        except Exception:
+            self.log.debug("Could not scroll dashboard to section", exc_info=True)
 
     def _refresh_badge_ui(self) -> None:
         with self.lock:
@@ -621,7 +630,10 @@ class GameTimeGrinder:
 
     def open_art_assets(self) -> None:
         import webbrowser
-        webbrowser.open(DEVELOPER_PORTAL_URL)
+        app_id = self.app_id_entry.get().strip()
+        if not app_id.isdigit():
+            app_id = self.config["application_id"]
+        webbrowser.open(f"https://discord.com/developers/applications/{app_id}/rich-presence/assets")
 
     def _presence_payload(self, index: int, paused: bool, config: dict[str, Any]) -> dict[str, Any]:
         badge = BADGES[index]
