@@ -1,29 +1,31 @@
 # Game Time Grinder
 
-A small Windows system-tray companion that connects to Discord Rich Presence and rotates the **Game Time badge artwork** every five minutes.
+A Windows desktop dashboard and system-tray companion that connects to Discord Rich Presence and rotates your Game Time badge artwork.
 
-> **Important:** this changes the artwork shown in your custom Discord activity. It does **not** unlock Discord badges or add real Game Time hours. Discord's Game Time progression is based on games Discord itself detects.
+> **Important:** this only changes the artwork shown in your custom Rich Presence activity. It does **not** unlock Discord badges or add real Game Time hours. Discord's Game Time progression is based on games Discord itself detects.
 
-## What it does
+## Features
 
-- Lives in the Windows system tray (no main window).
-- Connects to Discord Desktop using local Rich Presence.
-- Cycles through all 10 Game Time badge images every 300 seconds.
-- Keeps the same session timer while the artwork rotates.
-- Retries automatically if Discord is not open or disconnects.
-- Tray menu: open config, rotate now, pause/resume, reconnect, quit.
-- Uses your Discord application ID: \`1576363176843546745\`.
+- A dark, modern dashboard with live Discord connection status.
+- Runs in the background from the Windows system tray. Closing the window hides it; use the tray menu to reopen or quit.
+- Cycles through all 10 Game Time badge artworks (default: every 5 minutes).
+- Click any badge tile to preview and show it immediately.
+- Pause/resume rotation, rotate now, and reconnect to Discord.
+- Settings UI for the application ID, activity text, rotation interval, and optional GitHub button.
+- Keeps the same activity timer when the artwork changes.
+- Automatically retries when Discord Desktop is closed or disconnected.
+- Saves settings in \`%APPDATA%\\GameTimeGrinder\\config.json\`.
 
 ## 1. Upload the badge art to Discord
 
-1. Download the \`discord_game_time_badges.zip\` asset pack supplied with this project.
+1. Download the [badge artwork pack](https://github.com/crysticatt/afk_discord_playtime_app/releases) or the ZIP shared with this project.
 2. Open the [Discord Developer Portal](https://discord.com/developers/applications).
 3. Select your **Game Time Grinder** application.
 4. Open **Rich Presence → Art Assets**.
-5. Upload the ten PNG files from the ZIP.
-6. Make sure their asset keys are exactly the lowercase filenames (without \`.png\`):
+5. Upload the ten PNG files.
+6. Keep the asset keys exactly as the lowercase filenames (without \`.png\`):
 
-| Asset key | Badge tier | Discord's listed milestone |
+| Asset key | Badge tier | Milestone |
 |---|---|---:|
 | \`casual\` | Casual | 1 hour |
 | \`recreational\` | Recreational | 5 hours |
@@ -36,11 +38,11 @@ A small Windows system-tray companion that connects to Discord Rich Presence and
 | \`unshakeable\` | Unshakeable | 2,000 hours |
 | \`eternal\` | Eternal | 5,000+ hours |
 
-The app refers to these keys as \`large_image\`. If an image is missing or its key is different, that badge image will not appear in Rich Presence.
+The dashboard sword icons are local previews. Discord displays the uploaded art from your application's Rich Presence assets.
 
 ## 2. Run from source
 
-Requirements: Windows 10/11 and Python 3.10 or newer. Keep the Discord desktop app running.
+Requirements: Windows 10/11, Python 3.10+, and the Discord desktop app.
 
 Double-click \`run_windows.bat\`, or run:
 
@@ -49,7 +51,7 @@ py -3 -m pip install -r requirements.txt
 py -3 app.py
 \`\`\`
 
-The app icon appears in the system tray. Right-click it to open the menu.
+The dashboard opens. Closing it hides the window in the system tray instead of quitting.
 
 ## 3. Build a standalone EXE
 
@@ -59,32 +61,28 @@ Double-click \`build_windows.bat\`. When it finishes, the executable is:
 dist\GameTimeGrinder.exe
 \`\`\`
 
-The EXE does not include Discord; Discord Desktop must be installed and running for Rich Presence to connect.
+Discord Desktop must still be installed and running for Rich Presence. The EXE is built locally on your Windows machine.
 
 ## Settings
 
-On first launch the app creates:
+Open **Presence settings** in the dashboard. The default values are:
 
-\`\`\`
-%APPDATA%\\GameTimeGrinder\\config.json
-\`\`\`
+- Application ID: \`1576363176843546745\`
+- Rotation interval: \`5\` minutes
+- Activity details: \`Grinding those hours 🎮\`
+- GitHub profile button: enabled
 
-You can open it from the tray menu. Example:
+The interval can be set from 1 minute to 24 hours. Settings are saved to your user profile.
 
-\`\`\`json
-{
-  "application_id": "1576363176843546745",
-  "rotation_seconds": 300,
-  "details": "Grinding those hours 🎮",
-  "show_github_button": true
-}
-\`\`\`
+## Troubleshooting
 
-Save changes and restart the app for them to take effect. The rotation interval is clamped to 60–86,400 seconds.
+- **Waiting for Discord desktop:** open the Discord desktop app and keep it running. The web version does not provide the local RPC connection.
+- **Artwork missing in Discord:** upload each image in Developer Portal → Rich Presence → Art Assets and check the asset key spelling.
+- **No tray icon:** check the Windows hidden-icons overflow beside the taskbar clock.
+- **Logs:** \`%APPDATA%\\GameTimeGrinder\\app.log\`.
 
 ## Notes
 
-- The Rich Presence activity name comes from your Discord application's name in the Developer Portal. Name the application **Game Time Grinder**.
-- Rich Presence needs the Discord desktop client, not the Discord website.
-- A rotating custom presence is cosmetic. It does not simulate gameplay, bypass Discord's detection, or guarantee any Game Time badge progress.
-- The badge images are mirrored from a community-maintained archive of Discord CDN assets. The archive is unofficial and not affiliated with Discord; Discord retains ownership of its branding and badge artwork.
+- Set your Discord application's name to **Game Time Grinder** in the Developer Portal.
+- The activity timer is cosmetic session timing for Rich Presence; the app does not simulate or spoof game activity.
+- Badge names/artwork are mirrored from a community-maintained archive of Discord CDN assets. The archive is unofficial and not affiliated with Discord.
