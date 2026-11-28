@@ -24,7 +24,8 @@ jobs:
             $url = "https://raw.githubusercontent.com/dev-hoehle/discord-badges/main/png/game_time_$key.png"
             Invoke-WebRequest -Uri $url -OutFile "badge-art/$key.png"
           }
-          Compress-Archive -Path badge-art/*.png -DestinationPath GameTimeGrinder-badge-art.zip -Force
+          python -c "from pathlib import Path; from PIL import Image, ImageOps; files=list(Path('badge-art').glob('*.png')); [(lambda im,p: im.save(p))(ImageOps.fit(Image.open(p).convert('RGBA'), (1024, 1024), method=Image.Resampling.LANCZOS), p) for p in files]"
+          Compress-Archive -Path badge-art/*.png -DestinationPath GameTimeGrinder-badge-art-1024x1024.zip -Force
       - name: Build one-file Windows app
         run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameTimeGrinder --collect-all pystray --collect-all pypresence --collect-all PIL app.py
       - name: Publish standalone EXE and badge art pack
@@ -36,10 +37,10 @@ jobs:
           make_latest: false
           files: |
             dist/GameTimeGrinder.exe
-            GameTimeGrinder-badge-art.zip
+            GameTimeGrinder-badge-art-1024x1024.zip
           body: |
             Standalone Windows build. Download GameTimeGrinder.exe and run it; no Python installation is needed.
             
-            The badge art ZIP contains the real Game Time badge images for upload to Rich Presence → Art Assets. Use the lowercase filenames as asset keys.
+            The badge art ZIP contains the real Game Time badge images resized/cropped to 1024×1024 PNGs for upload to Rich Presence → Art Assets. Use the lowercase filenames as asset keys.
             
             Art source: dev-hoehle/discord-badges (community archive; Discord owns its badge artwork).
