@@ -1,0 +1,57 @@
+name: Build Game Time Grinder for Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+
+      - name: Validate source
+        run: |
+          python -m py_compile app.py
+          python -c "import app; assert len(app.BADGES) == 10; assert len({item['key'] for item in app.BADGES}) == 10; print('Source and all 10 badge keys validated.')"
+
+      - name: Build standalone executable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameTimeGrinder --collect-all customtkinter --collect-all darkdetect --collect-all packaging --collect-all typing_extensions --collect-all pystray --collect-all pypresence app.py
+
+      - name: Upload executable as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameTimeGrinder-Windows
+          path: dist/GameTimeGrinder.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish downloadable Windows build
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-build-${ github.run_number }
+          name: Game Time Grinder - Windows Build ${ github.run_number }
+          body: |
+            Standalone Windows executable.
+            Download GameTimeGrinder.exe and double-click it to start.
+            Keep Discord Desktop open for Rich Presence.
+            No Python installation is required.
+          prerelease: true
+          make_latest: false
+          files: dist/GameTimeGrinder.exe
