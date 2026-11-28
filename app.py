@@ -61,7 +61,7 @@ class App:
   self.cfg=settings_load(); self.i=0; self.paused=False
   self.deadline=time.monotonic()+self.cfg["rotation_minutes"]*60; self.left=0
   self.stop=threading.Event(); self.wake=threading.Event(); self.events=queue.Queue()
-  self.rpc=None; self.images={}
+  self.rpc=None; self.images={}; self.session_start=int(time.time())
   self.tray=pystray.Icon("GameTimeGrinder",tray_image(),"Game Time Grinder",pystray.Menu(
    pystray.MenuItem("Open",lambda *_:self.events.put(("show",None)),default=True),
    pystray.MenuItem("Next badge",lambda *_:self.events.put(("next",None))),
@@ -205,7 +205,7 @@ class App:
    if not self.paused and time.monotonic()>=self.deadline:
     self.i=(self.i+1)%len(BADGES); self.reset_deadline(); self.events.put(("refresh",None))
    name,key,milestone=BADGES[self.i]
-   payload={"details":self.cfg["details"],"state":f"Badge art rotation · {name} ({milestone})","large_image":key,"large_text":f"{name} · {milestone}","start":int(time.time())}
+   payload={"details":self.cfg["details"],"state":f"Badge art rotation · {name} ({milestone})","large_image":key,"large_text":f"{name} · {milestone}","start":self.session_start}
    if self.cfg.get("show_button",True):payload["buttons"]=[{"label":"View project","url":PROJECT}]
    try:self.rpc.update(**payload)
    except Exception as e:
