@@ -66,4 +66,6 @@ jobs:
             No Python installation is required.
           prerelease: true
           make_latest: false
-          files: |\n            dist/GameTimeGrinder.exe\n            GameTimeGrinder-badge-art-1024x1024.zip
+          files: |
+            dist/GameTimeGrinder.exe
+            GameTimeGrinder-badge-art-1024x1024.zip
