@@ -23,12 +23,24 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt pyinstaller
+          python -m pip install -r requirements.txt pyinstaller pillow
 
       - name: Validate source
         run: |
           python -m py_compile app.py
           python -c "import app; assert len(app.BADGES) == 10; assert len({item['key'] for item in app.BADGES}) == 10; print('Source and all 10 badge keys validated.')"
+
+      - name: Download, resize, and package badge art
+        shell: pwsh
+        run: |
+          $keys = @('casual','recreational','dedicated','committed','serious','devoted','seasoned','ironclad','unshakeable','eternal')
+          New-Item -ItemType Directory -Force badge-art | Out-Null
+          foreach ($key in $keys) {
+            $url = "https://raw.githubusercontent.com/dev-hoehle/discord-badges/main/png/game_time_$key.png"
+            Invoke-WebRequest -Uri $url -OutFile "badge-art/$key.png"
+          }
+          python -c "from pathlib import Path; from PIL import Image, ImageOps; files=list(Path('badge-art').glob('*.png')); [(lambda im,p: im.save(p))(ImageOps.fit(Image.open(p).convert('RGBA'), (1024, 1024), method=Image.Resampling.LANCZOS), p) for p in files]"
+          Compress-Archive -Path badge-art/*.png -DestinationPath GameTimeGrinder-badge-art-1024x1024.zip -Force
 
       - name: Build standalone executable
         run: |
@@ -54,4 +66,4 @@ jobs:
             No Python installation is required.
           prerelease: true
           make_latest: false
-          files: dist/GameTimeGrinder.exe
+          files: |\n            dist/GameTimeGrinder.exe\n            GameTimeGrinder-badge-art-1024x1024.zip
