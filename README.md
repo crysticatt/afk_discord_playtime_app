@@ -1,29 +1,18 @@
 # Game Time Grinder
 
-A Windows desktop dashboard and system-tray companion that connects to Discord Rich Presence and rotates your Game Time badge artwork.
+**For normal use, download one file: [GameTimeGrinder.exe from the latest Windows build](https://github.com/crysticatt/afk_discord_playtime_app/releases).**
 
-> **Important:** this only changes the artwork shown in your custom Rich Presence activity. It does **not** unlock Discord badges or add real Game Time hours. Discord's Game Time progression is based on games Discord itself detects.
+No Python install, terminal, or setup script is needed. Download the EXE, double-click it, and the dashboard opens. Keep Discord Desktop running for Rich Presence.
 
-## Features
+## First-time Discord setup
 
-- A dark, modern dashboard with live Discord connection status.
-- Runs in the background from the Windows system tray. Closing the window hides it; use the tray menu to reopen or quit.
-- Cycles through all 10 Game Time badge artworks (default: every 5 minutes).
-- Click any badge tile to preview and show it immediately.
-- Pause/resume rotation, rotate now, and reconnect to Discord.
-- Settings UI for the application ID, activity text, rotation interval, and optional GitHub button.
-- Keeps the same activity timer when the artwork changes.
-- Automatically retries when Discord Desktop is closed or disconnected.
-- Saves settings in \`%APPDATA%\\GameTimeGrinder\\config.json\`.
+You only need to upload the badge images once:
 
-## 1. Upload the badge art to Discord
-
-1. Download the **discord_game_time_badges.zip** attachment shared in the project conversation. It contains the 10 PNGs to upload.
-2. Open the [Discord Developer Portal](https://discord.com/developers/applications).
-3. Select your **Game Time Grinder** application.
-4. Open **Rich Presence → Art Assets**.
-5. Upload the ten PNG files.
-6. Keep the asset keys exactly as the lowercase filenames (without \`.png\`):
+1. Download the \`discord_game_time_badges.zip\` asset pack shared with this project.
+2. Open the [Discord Developer Portal](https://discord.com/developers/applications/1576363176843546745/rich-presence/assets).
+3. Select the **Game Time Grinder** application and open **Rich Presence → Art Assets**.
+4. Upload all 10 PNG images from the ZIP.
+5. Keep the asset keys exactly as the lowercase filenames, without \`.png\`.
 
 | Asset key | Badge tier | Milestone |
 |---|---|---:|
@@ -38,51 +27,37 @@ A Windows desktop dashboard and system-tray companion that connects to Discord R
 | \`unshakeable\` | Unshakeable | 2,000 hours |
 | \`eternal\` | Eternal | 5,000+ hours |
 
-The dashboard sword icons are local previews. Discord displays the uploaded art from your application's Rich Presence assets.
+## Using the app
 
-## 2. Run from source
+- The dashboard shows the current badge artwork and Discord connection status.
+- Click any badge tile to preview and publish it immediately.
+- **Rotate now** skips to the next artwork.
+- **Pause / Resume** controls the five-minute rotation.
+- Change the activity text, application ID, rotation interval, and GitHub button in Presence settings.
+- Closing the dashboard hides it in the Windows system tray. Right-click the tray icon to reopen it, rotate, pause, reconnect, or quit.
+- Settings and logs are stored in \`%APPDATA%\\GameTimeGrinder\\\`.
 
-Requirements: Windows 10/11, Python 3.10+, and the Discord desktop app.
+## Downloading updates
 
-Double-click \`run_windows.bat\`, or run:
+Every push to \`main\` automatically builds a new standalone Windows EXE and publishes it as a GitHub pre-release:
+
+[Download Game Time Grinder for Windows](https://github.com/crysticatt/afk_discord_playtime_app/releases)
+
+Download \`GameTimeGrinder.exe\` from the newest **Game Time Grinder — Windows Build** release. GitHub Actions also stores a 30-day build artifact under the workflow run.
+
+## Developer instructions
+
+For contributors who want to run from source:
 
 \`\`\`powershell
 py -3 -m pip install -r requirements.txt
 py -3 app.py
 \`\`\`
 
-The dashboard opens. Closing it hides the window in the system tray instead of quitting.
+To build manually on Windows, run \`build_windows.bat\`. PyInstaller produces \`dist\\GameTimeGrinder.exe\`.
 
-## 3. Build a standalone EXE
+## Important note about Discord badges
 
-Double-click \`build_windows.bat\`. When it finishes, the executable is:
+This app rotates artwork in a custom Discord Rich Presence activity. It does **not** unlock official Discord Game Time badges, simulate game activity, or add real Game Time hours. Discord independently decides which games count toward its actual badge progression.
 
-\`\`\`
-dist\GameTimeGrinder.exe
-\`\`\`
-
-Discord Desktop must still be installed and running for Rich Presence. The EXE is built locally on your Windows machine.
-
-## Settings
-
-Open **Presence settings** in the dashboard. The default values are:
-
-- Application ID: \`1576363176843546745\`
-- Rotation interval: \`5\` minutes
-- Activity details: \`Grinding those hours 🎮\`
-- GitHub profile button: enabled
-
-The interval can be set from 1 minute to 24 hours. Settings are saved to your user profile.
-
-## Troubleshooting
-
-- **Waiting for Discord desktop:** open the Discord desktop app and keep it running. The web version does not provide the local RPC connection.
-- **Artwork missing in Discord:** upload each image in Developer Portal → Rich Presence → Art Assets and check the asset key spelling.
-- **No tray icon:** check the Windows hidden-icons overflow beside the taskbar clock.
-- **Logs:** \`%APPDATA%\\GameTimeGrinder\\app.log\`.
-
-## Notes
-
-- Set your Discord application's name to **Game Time Grinder** in the Developer Portal.
-- The activity timer is cosmetic session timing for Rich Presence; the app does not simulate or spoof game activity.
-- Badge names/artwork are mirrored from a community-maintained archive of Discord CDN assets. The archive is unofficial and not affiliated with Discord.
+The badge art is mirrored from a community-maintained archive of Discord CDN assets. That archive is unofficial and not affiliated with Discord; Discord retains ownership of its branding and artwork.
