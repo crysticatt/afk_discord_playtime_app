@@ -20,10 +20,11 @@ if errorlevel 1 goto :error
 python -m pip install -r requirements.txt
 if errorlevel 1 goto :error
 python app.py
+if errorlevel 1 goto :error
 goto :eof
 
 :error
 echo.
-echo Setup failed. Check the error above.
+echo Game Time Grinder exited with an error. Check the message above and %APPDATA%\GameTimeGrinder\app.log
 pause
 exit /b 1
