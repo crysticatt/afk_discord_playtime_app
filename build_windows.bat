@@ -20,7 +20,7 @@ if errorlevel 1 goto :error
 python -m pip install -r requirements.txt pyinstaller
 if errorlevel 1 goto :error
 
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameTimeGrinder --collect-all pystray --collect-all pypresence app.py
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name GameTimeGrinder --collect-all customtkinter --collect-all darkdetect --collect-all packaging --collect-all typing_extensions --collect-all pystray --collect-all pypresence app.py
 if errorlevel 1 goto :error
 
 echo.
