@@ -27,7 +27,7 @@ jobs:
 
       - name: Stamp build number and validate source
         run: |
-          python -c "from pathlib import Path; Path('build_version.py').write_text('BUILD_NUMBER = ${{ github.run_number }}\\n', encoding='utf-8')"
+          python -c "from pathlib import Path; Path('build_version.py').write_text('BUILD_NUMBER = ${{ github.run_number }}', encoding='utf-8')"
           python -m py_compile app.py build_version.py
           python -c "import app; assert len(app.BADGES) == 10; assert len({item[1] for item in app.BADGES}) == 10; print('Source and all 10 badge keys validated.')"
 
