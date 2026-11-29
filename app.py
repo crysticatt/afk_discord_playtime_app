@@ -1,6 +1,11 @@
 from __future__ import annotations
-import json, logging, os, queue, threading, time, urllib.request, webbrowser
+import json, logging, os, queue, threading, time, urllib.request, webbrowser, subprocess, sys
 from pathlib import Path
+
+try:
+ from build_version import BUILD_NUMBER
+except ImportError:
+ BUILD_NUMBER=0
 import tkinter as tk
 from tkinter import ttk, messagebox
 from PIL import Image, ImageTk, ImageDraw
@@ -9,6 +14,7 @@ from pypresence import Presence
 
 APP_ID="1576363176843546745"
 PROJECT="https://github.com/crysticatt/afk_discord_playtime_app"
+RELEASES_API="https://api.github.com/repos/crysticatt/afk_discord_playtime_app/releases?per_page=30"
 ART_URL="https://raw.githubusercontent.com/dev-hoehle/discord-badges/main/png/game_time_{}.png"
 DATA=Path(os.environ.get("APPDATA",str(Path.home())))/"GameTimeGrinder"
 ART=DATA/"badge-art"
@@ -74,6 +80,7 @@ class App:
   self.style(); self.ui()
   self.worker=threading.Thread(target=self.presence,daemon=True)
   self.root.after(180,self.tick)
+  threading.Thread(target=self.check_for_updates,daemon=True).start()
 
  def style(self):
   s=ttk.Style(self.root)
@@ -184,10 +191,63 @@ class App:
     elif event=="quit":self.quit()
     elif event=="refresh":self.refresh()
     elif event=="status":self.set_status(_)
+    elif event=="update_available":self.offer_update(_)
+    elif event=="update_status":self.set_status(_)
   except queue.Empty:pass
   rem=self.left if self.paused else max(0,self.deadline-time.monotonic()); sec=int(rem+0.999)
   self.timer.configure(text=("Paused · " if self.paused else "Next in ")+f"{sec//60:02d}:{sec%60:02d}")
   self.root.after(180,self.tick)
+
+ def check_for_updates(self):
+  """Find the newest Windows prerelease and offer a safe self-update."""
+  try:
+   req=urllib.request.Request(RELEASES_API,headers={"User-Agent":"GameTimeGrinder-Updater","Accept":"application/vnd.github+json"})
+   with urllib.request.urlopen(req,timeout=15) as r: releases=json.loads(r.read().decode("utf-8"))
+   candidates=[]
+   for release in releases if isinstance(releases,list) else []:
+    tag=str(release.get("tag_name",""))
+    if not tag.startswith("windows-build-"): continue
+    try: number=int(tag.rsplit("-",1)[1])
+    except ValueError: continue
+    asset=next((a for a in release.get("assets",[]) if a.get("name")=="GameTimeGrinder.exe" and a.get("browser_download_url")),None)
+    if asset: candidates.append((number,asset["browser_download_url"],release.get("html_url",PROJECT)))
+   if candidates:
+    number,url,page=max(candidates,key=lambda x:x[0])
+    if number>BUILD_NUMBER:self.events.put(("update_available",(number,url,page)))
+  except Exception as e: logging.info("Update check failed: %s",e)
+
+ def offer_update(self,info):
+  number,url,page=info
+  if not messagebox.askyesno("Update available",f"Game Time Grinder build {number} is available.\n\nInstall it now? The app will restart.",parent=self.root):
+   return
+  if not getattr(sys,"frozen",False):
+   messagebox.showinfo("Update available",f"A new build is available:\n{page}\n\nRun the packaged EXE to use automatic updating.",parent=self.root)
+   return
+  self.set_status("Downloading update…")
+  threading.Thread(target=self.download_and_install,args=(number,url),daemon=True).start()
+
+ def download_and_install(self,number,url):
+  try:
+   current=Path(sys.executable).resolve()
+   new_file=current.with_name("GameTimeGrinder.update.exe")
+   req=urllib.request.Request(url,headers={"User-Agent":"GameTimeGrinder-Updater"})
+   with urllib.request.urlopen(req,timeout=60) as r, open(new_file,"wb") as out:
+    while True:
+     block=r.read(1024*1024)
+     if not block: break
+     out.write(block)
+   if new_file.stat().st_size<1_000_000: raise RuntimeError("Downloaded update is unexpectedly small.")
+   bat=current.with_name("GameTimeGrinder-update.cmd")
+   bat.write_text("@echo off\r\nsetlocal\r\ntimeout /t 2 /nobreak >nul\r\n:retry\r\nmove /y \""+str(new_file)+"\" \""+str(current)+"\" >nul 2>&1\r\nif errorlevel 1 (timeout /t 1 /nobreak >nul & goto retry)\r\nstart \"\" \""+str(current)+"\"\r\ndel \"%~f0\"\r\n",encoding="utf-8")
+   flags=getattr(subprocess,"DETACHED_PROCESS",0x00000008)|getattr(subprocess,"CREATE_NO_WINDOW",0x08000000)
+   subprocess.Popen(["cmd.exe","/c",str(bat)],cwd=str(current.parent),creationflags=flags,close_fds=True)
+   self.events.put(("update_status","Restarting to finish update…"))
+   self.root.after(250,self.quit)
+  except Exception as e:
+   logging.exception("Self-update failed")
+   self.events.put(("update_status","Update failed — still running"))
+   self.root.after(0,lambda:messagebox.showerror("Update failed",str(e),parent=self.root))
+
  def on_close(self):
   """The window close button hides the app; it does not stop the tray app."""
   self.hide()
