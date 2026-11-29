@@ -246,7 +246,8 @@ class App:
   except Exception as e:
    logging.exception("Self-update failed")
    self.events.put(("update_status","Update failed — still running"))
-   self.root.after(0,lambda:messagebox.showerror("Update failed",str(e),parent=self.root))
+   error_text=str(e)
+   self.root.after(0,lambda msg=error_text:messagebox.showerror("Update failed",msg,parent=self.root))
 
  def on_close(self):
   """The window close button hides the app; it does not stop the tray app."""
