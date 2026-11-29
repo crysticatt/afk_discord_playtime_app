@@ -25,10 +25,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pyinstaller pillow
 
-      - name: Validate source
+      - name: Stamp build number and validate source
         run: |
-          python -m py_compile app.py
-          python -c "import app; assert len(app.BADGES) == 10; assert len({item['key'] for item in app.BADGES}) == 10; print('Source and all 10 badge keys validated.')"
+          python -c "from pathlib import Path; Path('build_version.py').write_text('BUILD_NUMBER = ${{ github.run_number }}\\n', encoding='utf-8')"
+          python -m py_compile app.py build_version.py
+          python -c "import app; assert len(app.BADGES) == 10; assert len({item[1] for item in app.BADGES}) == 10; print('Source and all 10 badge keys validated.')"
 
       - name: Download, resize, and package badge art
         shell: pwsh
