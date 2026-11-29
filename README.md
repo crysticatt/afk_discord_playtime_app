@@ -9,7 +9,7 @@ Download the latest **Windows build** from [Releases](https://github.com/crystic
 - \`GameTimeGrinder.exe\` — standalone, one-file Windows app. No Python installation or terminal needed.
 - \`GameTimeGrinder-badge-art-1024x1024.zip\` — the real Game Time badge PNGs for Discord's Rich Presence art assets.
 
-Double-click the EXE. The dashboard opens and the app connects to Discord Desktop. Closing the window hides it in the system tray; right-click the tray icon to open, pause, rotate, reconnect, or quit.
+Double-click the EXE. The dashboard opens and the app connects to Discord Desktop. On startup, it checks GitHub Releases for a newer Windows build; if one is available, it asks whether to download and install it, then restarts. Updates are downloaded from this project's official GitHub release assets. Closing the window hides it in the system tray; right-click the tray icon to open, pause, rotate, reconnect, or quit.
 
 ## First-time Discord art setup
 
