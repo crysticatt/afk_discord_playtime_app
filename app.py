@@ -13,11 +13,11 @@ ART_URL="https://raw.githubusercontent.com/dev-hoehle/discord-badges/main/png/ga
 DATA=Path(os.environ.get("APPDATA",str(Path.home())))/"GameTimeGrinder"
 ART=DATA/"badge-art"
 BADGES=[
- ("Casual","casual","1 hour"),("Recreational","recreational","5 hours"),
- ("Dedicated","dedicated","20 hours"),("Committed","committed","75 hours"),
- ("Serious","serious","150 hours"),("Devoted","devoted","300 hours"),
- ("Seasoned","seasoned","500 hours"),("Ironclad","ironclad","1,000 hours"),
- ("Unshakeable","unshakeable","2,000 hours"),("Eternal","eternal","5,000+ hours")]
+ ("Casual","casual_1_","1 hour"),("Recreational","recreational_1_","5 hours"),
+ ("Dedicated","dedicated_1_","20 hours"),("Committed","committed_1_","75 hours"),
+ ("Serious","serious_1_","150 hours"),("Devoted","devoted_1_","300 hours"),
+ ("Seasoned","seasoned_1_","500 hours"),("Ironclad","ironclad_1_","1,000 hours"),
+ ("Unshakeable","unshakeable_1_","2,000 hours"),("Eternal","eternal_1_","5,000+ hours")]
 DEFAULT={"application_id":APP_ID,"rotation_minutes":5,"details":"Grinding those hours","show_button":True}
 
 def settings_load():
@@ -43,7 +43,8 @@ def badge_file(key):
    with Image.open(p) as im: im.verify()
    return p
   except Exception: p.unlink(missing_ok=True)
- req=urllib.request.Request(ART_URL.format(key),headers={"User-Agent":"GameTimeGrinder/1.0"})
+ real_key=key.removesuffix("_1_")
+ req=urllib.request.Request(ART_URL.format(real_key),headers={"User-Agent":"GameTimeGrinder/1.0"})
  with urllib.request.urlopen(req,timeout=12) as r: p.write_bytes(r.read())
  with Image.open(p) as im: im.verify()
  return p
