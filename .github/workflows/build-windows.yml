@@ -37,7 +37,7 @@ jobs:
           New-Item -ItemType Directory -Force badge-art | Out-Null
           foreach ($key in $keys) {
             $url = "https://raw.githubusercontent.com/dev-hoehle/discord-badges/main/png/game_time_$key.png"
-            Invoke-WebRequest -Uri $url -OutFile "badge-art/$key.png"
+            Invoke-WebRequest -Uri $url -OutFile "badge-art/${key}_1_.png"
           }
           python -c "from pathlib import Path; from PIL import Image, ImageOps; files=list(Path('badge-art').glob('*.png')); [(lambda im,p: im.save(p))(ImageOps.fit(Image.open(p).convert('RGBA'), (1024, 1024), method=Image.Resampling.LANCZOS), p) for p in files]"
           Compress-Archive -Path badge-art/*.png -DestinationPath GameTimeGrinder-badge-art-1024x1024.zip -Force
